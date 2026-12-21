@@ -25,11 +25,17 @@ let shownCommentsCount = 0;
 
 const createCommentElement = (comment) => {
   const template = document.createElement('template');
-  template.innerHTML = COMMENT_TEMPLATE
-    .replace('{{avatar}}', comment.avatar)
-    .replace('{{name}}', comment.name)
-    .replace('{{message}}', comment.message);
-  return template.content.firstElementChild;
+  template.innerHTML = COMMENT_TEMPLATE;
+  const commentElement = template.content.firstElementChild;
+
+  const avatarElement = commentElement.querySelector('.social__picture');
+  const textElement = commentElement.querySelector('.social__text');
+
+  avatarElement.src = comment.avatar;
+  avatarElement.alt = comment.name;
+  textElement.textContent = comment.message;
+
+  return commentElement;
 };
 
 const updateCommentCounter = () => {
@@ -70,11 +76,16 @@ function onEscapeKeyDown(evt) {
   }
 }
 
+function onCloseButtonClick() {
+  closeBigPicture();
+}
+
 function closeBigPicture() {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onEscapeKeyDown);
   commentsLoader.removeEventListener('click', onLoadMoreClick);
+  closeButton.removeEventListener('click', onCloseButtonClick);
 }
 
 const openBigPicture = (photo) => {
@@ -102,8 +113,7 @@ const openBigPicture = (photo) => {
 
   document.addEventListener('keydown', onEscapeKeyDown);
   commentsLoader.addEventListener('click', onLoadMoreClick);
+  closeButton.addEventListener('click', onCloseButtonClick);
 };
-
-closeButton.addEventListener('click', closeBigPicture);
 
 export { openBigPicture };

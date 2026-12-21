@@ -1,31 +1,13 @@
-const checkStringLength = (string, maxLength) => {
-  if (string.length <= maxLength) {
-    return true;
-  } else {
-    return false;
-  }
-};
+const checkStringLength = (string, maxLength) => string.length <= maxLength;
 
 const isPalindrome = (string) => {
-  const noSpaces = string.replaceAll(' ', '');
-
-  const normalized = noSpaces.toLowerCase();
-
+  const normalized = string.replaceAll(' ', '').toLowerCase();
   const characters = normalized.split('');
-
-  const reversedArray = characters.reverse();
-
-  const reversed = reversedArray.join('');
+  const reversedCharacters = characters.reverse();
+  const reversed = reversedCharacters.join('');
 
   return normalized === reversed;
 };
-
-checkStringLength('проверяемая строка', 20);
-checkStringLength('проверяемая строка', 10);
-checkStringLength('проверяемая строка', 10);
-isPalindrome('топот');
-isPalindrome('ДовОд');
-isPalindrome('Кекс');
 
 const getMinutesFromTime = (time) => {
   const [hours, minutes] = time.split(':');
@@ -41,8 +23,4 @@ const checkMeeting = (startWorkDay, endWorkDay, startMeeting, duration) => {
   return startMeetingMinutes >= startWorkMinutes && endMeetingMinutes <= endWorkMinutes;
 };
 
-checkMeeting('08:00', '17:30', '14:00', 90);
-checkMeeting('8:0', '10:0', '8:0', 120);
-checkMeeting('08:00', '14:30', '14:00', 90);
-checkMeeting('14:00', '17:30', '08:0', 90);
-checkMeeting('8:00', '17:30', '08:00', 900);
+export { checkStringLength, isPalindrome, checkMeeting };
