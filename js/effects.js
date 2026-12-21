@@ -1,35 +1,7 @@
-const uploadForm = document.querySelector('.img-upload__form');
-const scaleValue = uploadForm.querySelector('.scale__control--value');
-const scaleSmaller = uploadForm.querySelector('.scale__control--smaller');
-const scaleBigger = uploadForm.querySelector('.scale__control--bigger');
-const previewImage = uploadForm.querySelector('.img-upload__preview img');
-const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
-const effectSlider = uploadForm.querySelector('.effect-level__slider');
-const effectValue = uploadForm.querySelector('.effect-level__value');
-const effectsRadios = uploadForm.querySelectorAll('.effects__radio');
-
 const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
-let currentScale = 100;
-
-const updateScale = (value) => {
-  currentScale = value;
-  scaleValue.value = `${currentScale}%`;
-  previewImage.style.transform = `scale(${currentScale / 100})`;
-};
-
-scaleSmaller.addEventListener('click', () => {
-  if (currentScale > MIN_SCALE) {
-    updateScale(currentScale - SCALE_STEP);
-  }
-});
-
-scaleBigger.addEventListener('click', () => {
-  if (currentScale < MAX_SCALE) {
-    updateScale(currentScale + SCALE_STEP);
-  }
-});
+const DEFAULT_EFFECT = 'none';
 
 const EFFECTS = {
   none: { min: 0, max: 100, step: 1, filter: 'none', unit: '' },
@@ -40,23 +12,50 @@ const EFFECTS = {
   heat: { min: 1, max: 3, step: 0.1, filter: 'brightness', unit: '' },
 };
 
-let currentEffect = 'none';
+const uploadForm = document.querySelector('.img-upload__form');
+const scaleValue = uploadForm.querySelector('.scale__control--value');
+const scaleSmaller = uploadForm.querySelector('.scale__control--smaller');
+const scaleBigger = uploadForm.querySelector('.scale__control--bigger');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
+const effectSlider = uploadForm.querySelector('.effect-level__slider');
+const effectValue = uploadForm.querySelector('.effect-level__value');
+const effectsRadios = uploadForm.querySelectorAll('.effects__radio');
 
-noUiSlider.create(effectSlider, {
-  range: { min: 0, max: 100 },
-  start: 100,
-  step: 1,
-  connect: 'lower',
-});
+let currentScale = MAX_SCALE;
+let currentEffect = DEFAULT_EFFECT;
+
+const updateScale = (value) => {
+  currentScale = value;
+  scaleValue.value = `${currentScale}%`;
+  previewImage.style.transform = `scale(${currentScale / 100})`;
+};
+
+const applyEffect = (effectName, value) => {
+  const effect = EFFECTS[effectName];
+  previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
+};
+
+const onScaleSmallerClick = () => {
+  if (currentScale > MIN_SCALE) {
+    updateScale(currentScale - SCALE_STEP);
+  }
+};
+
+const onScaleBiggerClick = () => {
+  if (currentScale < MAX_SCALE) {
+    updateScale(currentScale + SCALE_STEP);
+  }
+};
 
 const updateSliderOptions = (effectName) => {
   const effect = EFFECTS[effectName];
 
-  if (effectName === 'none') {
+  if (effectName === DEFAULT_EFFECT) {
     effectLevel.classList.add('hidden');
     effectSlider.style.display = 'none';
     previewImage.style.filter = 'none';
-    effectValue.value = 100;
+    effectValue.value = MAX_SCALE;
     return;
   }
 
@@ -70,45 +69,50 @@ const updateSliderOptions = (effectName) => {
   });
 
   effectSlider.noUiSlider.set(effect.max);
-
-  if (effectName === 'marvin') {
-    previewImage.style.filter = `invert(${effect.max}%)`;
-  } else if (effectName === 'phobos') {
-    previewImage.style.filter = `blur(${effect.max}px)`;
-  } else {
-    previewImage.style.filter = `${effect.filter}(${effect.max}${effect.unit})`;
-  }
+  applyEffect(effectName, effect.max);
 };
 
-effectSlider.noUiSlider.on('update', (values, handle) => {
-  const value = values[handle];
-  const effect = EFFECTS[currentEffect];
-
-  if (currentEffect === 'none') {
+const onSliderUpdate = (values, handle) => {
+  if (currentEffect === DEFAULT_EFFECT) {
     return;
   }
 
+  const value = values[handle];
   effectValue.value = parseFloat(value);
-
-  if (currentEffect === 'marvin') {
-    previewImage.style.filter = `invert(${value}%)`;
-  } else if (currentEffect === 'phobos') {
-    previewImage.style.filter = `blur(${value}px)`;
-  } else {
-    previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
-  }
-});
-
-effectsRadios.forEach((radio) => {
-  radio.addEventListener('change', (evt) => {
-    currentEffect = evt.target.value;
-    updateSliderOptions(currentEffect);
-  });
-});
-
-export const resetEffects = () => {
-  updateScale(100);
-  currentEffect = 'none';
-  document.querySelector('#effect-none').checked = true;
-  updateSliderOptions('none');
+  applyEffect(currentEffect, value);
 };
+
+const onEffectChange = (evt) => {
+  currentEffect = evt.target.value;
+  updateSliderOptions(currentEffect);
+};
+
+noUiSlider.create(effectSlider, {
+  range: { min: 0, max: 100 },
+  start: 100,
+  step: 1,
+  connect: 'lower',
+});
+
+effectSlider.noUiSlider.on('update', onSliderUpdate);
+
+const initEffects = () => {
+  scaleSmaller.addEventListener('click', onScaleSmallerClick);
+  scaleBigger.addEventListener('click', onScaleBiggerClick);
+  effectsRadios.forEach((radio) => radio.addEventListener('change', onEffectChange));
+};
+
+const destroyEffects = () => {
+  scaleSmaller.removeEventListener('click', onScaleSmallerClick);
+  scaleBigger.removeEventListener('click', onScaleBiggerClick);
+  effectsRadios.forEach((radio) => radio.removeEventListener('change', onEffectChange));
+};
+
+const resetEffects = () => {
+  updateScale(MAX_SCALE);
+  currentEffect = DEFAULT_EFFECT;
+  document.querySelector('#effect-none').checked = true;
+  updateSliderOptions(DEFAULT_EFFECT);
+};
+
+export { initEffects, destroyEffects, resetEffects };

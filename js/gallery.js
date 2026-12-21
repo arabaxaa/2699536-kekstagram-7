@@ -1,6 +1,8 @@
 import { renderPictures } from './picture.js';
 import { debounce } from './util.js';
 
+const RANDOM_PHOTOS_COUNT = 10;
+
 const filtersContainer = document.querySelector('.img-filters');
 const filterDefault = document.querySelector('#filter-default');
 const filterRandom = document.querySelector('#filter-random');
@@ -8,29 +10,31 @@ const filterDiscussed = document.querySelector('#filter-discussed');
 const picturesContainer = document.querySelector('.pictures');
 
 let currentPhotos = [];
+let discussedPhotos = [];
 
 const getRandomPhotos = (photos) => {
   const shuffled = [...photos].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, 10);
+  return shuffled.slice(0, RANDOM_PHOTOS_COUNT);
 };
 
-const getDiscussedPhotos = (photos) => [...photos].sort((a, b) => b.comments.length - a.comments.length);
+const getDiscussedPhotos = (photos) =>
+  [...photos].sort((firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length);
 
 const clearPictures = () => {
   const pictures = picturesContainer.querySelectorAll('.picture');
   pictures.forEach((picture) => picture.remove());
 };
 
+const FILTER_HANDLERS = {
+  default: () => currentPhotos,
+  random: () => getRandomPhotos(currentPhotos),
+  discussed: () => discussedPhotos,
+};
+
 const updateGallery = (filter) => {
   clearPictures();
 
-  let filteredPhotos = currentPhotos;
-
-  if (filter === 'random') {
-    filteredPhotos = getRandomPhotos(currentPhotos);
-  } else if (filter === 'discussed') {
-    filteredPhotos = getDiscussedPhotos(currentPhotos);
-  }
+  const filteredPhotos = FILTER_HANDLERS[filter]();
 
   renderPictures(filteredPhotos);
 };
@@ -62,6 +66,7 @@ filterDiscussed.addEventListener('click', () => {
 
 const initGallery = (photos) => {
   currentPhotos = photos;
+  discussedPhotos = getDiscussedPhotos(photos);
   filtersContainer.classList.remove('img-filters--inactive');
 };
 
