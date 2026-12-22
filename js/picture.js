@@ -6,17 +6,17 @@ const pictureTemplate = document.querySelector('#picture').content;
 const createPictureElement = (photo) => {
   const pictureElement = pictureTemplate.cloneNode(true);
 
-  const imageElement = pictureElement.querySelector('.picture__img');
-  const likesElement = pictureElement.querySelector('.picture__likes');
-  const commentsElement = pictureElement.querySelector('.picture__comments');
+  const image = pictureElement.querySelector('.picture__img');
+  const likes = pictureElement.querySelector('.picture__likes');
+  const comments = pictureElement.querySelector('.picture__comments');
 
-  imageElement.src = photo.url;
-  imageElement.alt = photo.description;
-  likesElement.textContent = photo.likes;
-  commentsElement.textContent = photo.comments.length;
+  image.src = photo.url;
+  image.alt = photo.description;
+  likes.textContent = photo.likes;
+  comments.textContent = photo.comments.length;
 
-  const linkElement = pictureElement.querySelector('.picture');
-  linkElement.addEventListener('click', (evt) => {
+  const link = pictureElement.querySelector('.picture');
+  link.addEventListener('click', (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
   });
